@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MATH SLAYER: ศึกพิชิตอนุกรม เลขยกกำลัง และดอกเบี้ย</title>
+  <style>
+    :root {
+      --bg-dark: #090a0f;
+      --panel-bg: #141724;
+      --accent-orange: #ff4500;
+      --accent-gold: #ffcc00;
+      --accent-cyan: #00f0ff;
+      --accent-red: #ff1e56;
+      --accent-purple: #b537f2;
+      --accent-green: #00e676;
+      --text-main: #ffffff;
+      --border-thick: 3px solid #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 50% 20%, rgba(255, 69, 0, 0.18) 0%, transparent 60%),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 10px);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+      overflow-x: hidden;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 580px;
+      background: var(--panel-bg);
+      border: var(--border-thick);
+      box-shadow: 8px 8px 0px var(--accent-orange);
+      padding: 20px;
+      position: relative;
+      transition: transform 0.1s;
+    }
+
+    .shake {
+      animation: shakeAnim 0.35s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes shakeAnim {
+      10%, 90% { transform: translate3d(-4px, 0, 0); }
+      20%, 80% { transform: translate3d(6px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+      40%, 60% { transform: translate3d(8px, 0, 0); }
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px dashed rgba(255,255,255,0.2);
+    }
+
+    .badge {
+      background: #000;
+      border: 2px solid var(--accent-gold);
+      padding: 5px 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      transform: skew(-10deg);
+      box-shadow: 3px 3px 0px var(--accent-gold);
+    }
+
+    .badge span {
+      display: inline-block;
+      transform: skew(10deg);
+      color: var(--accent-gold);
+    }
+
+    .player-hp-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      color: var(--accent-red);
+      font-size: 1.1rem;
+    }
+
+    .boss-zone {
+      background: linear-gradient(135deg, #1f1124 0%, #2a0815 100%);
+      border: 2px solid var(--accent-red);
+      padding: 15px;
+      margin-bottom: 14px;
+      position: relative;
+      text-align: center;
+    }
+
+    .stage-tag {
+      position: absolute;
+      top: -12px;
+      left: 12px;
+      background: var(--accent-red);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 2px 10px;
+      transform: skew(-12deg);
+    }
+
+    .qtype-tag {
+      position: absolute;
+      top: -12px;
+      right: 12px;
+      background: var(--accent-purple);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 2px 10px;
+      transform: skew(-12deg);
+    }
+
+    .boss-avatar {
+      font-size: 3.3rem;
+      margin: 4px 0;
+      display: inline-block;
+      filter: drop-shadow(0 0 10px rgba(255, 30, 86, 0.7));
+      transition: transform 0.2s;
+    }
+
+    .boss-hit {
+      animation: bossHit 0.3s ease;
+    }
+
+    @keyframes bossHit {
+      0% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(0.85) rotate(8deg); filter: brightness(3) invert(1); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .boss-name {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      color: #ff9eb5;
+      margin-bottom: 8px;
+    }
+
+    .hp-bar-bg {
+      width: 100%;
+      height: 18px;
+      background: #000;
+      border: 2px solid #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff1e56, #ffac41);
+      width: 100%;
+      transition: width 0.3s ease-out;
+    }
+
+    .hp-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-shadow: 1px 1px 2px #000;
+    }
+
+    .battle-log {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      min-height: 28px;
+      gap: 8px;
+    }
+
+    .combo-text {
+      font-style: italic;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--accent-cyan);
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+      white-space: nowrap;
+    }
+
+    .shout-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent-gold);
+      text-align: right;
+    }
+
+    .question-box {
+      background: #0b0d14;
+      border: 2px solid var(--accent-cyan);
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: inset 0 0 15px rgba(0, 240, 255, 0.15);
+    }
+
+    .sequence-display {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .formula-prompt {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.55;
+      color: #fff;
+    }
+
+    .seq-num {
+      background: #1c2033;
+      padding: 6px 14px;
+      border-bottom: 3px solid var(--accent-cyan);
+    }
+
+    .seq-mystery {
+      background: var(--accent-orange);
+      color: #000;
+      padding: 6px 16px;
+      border-bottom: 3px solid #fff;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .hint-banner {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--accent-gold);
+      background: rgba(255, 204, 0, 0.12);
+      padding: 6px;
+      border-radius: 4px;
+      display: none;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .choice-btn {
+      background: #1e2235;
+      color: #fff;
+      border: 2px solid #fff;
+      padding: 14px 8px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 4px 4px 0px #000;
+      word-break: break-word;
+    }
+
+    .choice-btn.formula-choice {
+      font-size: 1.02rem;
+      padding: 13px 10px;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      background: var(--accent-cyan);
+      color: #000;
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0px #fff;
+    }
+
+    .choice-btn:disabled {
+      opacity: 0.25;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .skills-section {
+      border-top: 2px dashed rgba(255,255,255,0.2);
+      padding-top: 14px;
+    }
+
+    .skills-title {
+      font-size: 0.85rem;
+      color: #aaa;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .skill-btn {
+      background: #141829;
+      border: 2px solid var(--accent-gold);
+      color: #fff;
+      padding: 8px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: 0.15s;
+    }
+
+    .skill-btn:hover:not(:disabled) {
+      background: var(--accent-gold);
+      color: #000;
+    }
+
+    .skill-btn:disabled {
+      border-color: #444;
+      color: #666;
+      cursor: not-allowed;
+    }
+
+    .skill-name {
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    .skill-cost {
+      font-size: 0.75rem;
+      color: var(--accent-gold);
+    }
+
+    .skill-btn:hover:not(:disabled) .skill-cost {
+      color: #000;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 10, 15, 0.95);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 25px;
+      z-index: 10;
+    }
+
+    .overlay h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      margin-bottom: 10px;
+      text-shadow: 3px 3px 0px var(--accent-red);
+    }
+
+    .overlay p {
+      font-size: 1.05rem;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .action-btn {
+      background: var(--accent-orange);
+      color: #fff;
+      border: 3px solid #fff;
+      padding: 12px 28px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 5px 5px 0px #fff;
+      transition: 0.15s;
+    }
+
+    .action-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0px var(--accent-gold);
+    }
+  </style>
+</head>
+<body>
+
+<div class="game-container" id="gameBox">
+  <div class="top-bar">
+    <div class="badge"><span>⚡ PT: <strong id="pointsDisplay">50</strong></span></div>
+    <div class="player-hp-box" id="playerHearts">❤️❤️❤️</div>
+  </div>
+
+  <div class="boss-zone">
+    <div class="stage-tag" id="stageTag">STAGE 1</div>
+    <div class="qtype-tag" id="qtypeTag">โหมด: ทายตัวเลข</div>
+    <div class="boss-avatar" id="bossAvatar">👹</div>
+    <div class="boss-name" id="bossName">อสูรอนุกรม: กาโร่</div>
+    <div class="hp-bar-bg">
+      <div class="hp-bar-fill" id="bossHpFill"></div>
+      <div class="hp-text" id="bossHpText">100 / 100 HP</div>
+    </div>
+  </div>
+
+  <div class="battle-log">
+    <div class="combo-text" id="comboDisplay">COMBO x0</div>
+    <div class="shout-text" id="shoutDisplay">จงหาคำตอบที่ถูกต้อง!</div>
+  </div>
+
+  <div class="question-box" id="questionBox">
+    <div class="sequence-display" id="sequenceDisplay"></div>
+    <div class="hint-banner" id="hintBanner"></div>
+  </div>
+
+  <div class="choices-grid" id="choicesGrid"></div>
+
+  <div class="skills-section">
+    <div class="skills-title">🔥 ปลดปล่อยสกิลท่าไม้ตาย (ใช้ PT แลก)</div>
+    <div class="skills-grid">
+      <button class="skill-btn" id="skillHint" onclick="useHint()">
+        <span class="skill-name">👁️ เนตรวิเคราะห์</span>
+        <span class="skill-cost">30 PT (บอกใบ้)</span>
+      </button>
+      <button class="skill-btn" id="skillCut" onclick="useCutTwo()">
+        <span class="skill-name">⚔️ ดาบผ่าครึ่ง</span>
+        <span class="skill-cost">50 PT (ตัด 2 ข้อ)</span>
+      </button>
+      <button class="skill-btn" id="skillSlash" onclick="useUltimateSlash()">
+        <span class="skill-name">💥 ท่าไม้ตายลับ</span>
+        <span class="skill-cost">80 PT (โจมตีฟรี)</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlayScreen">
+    <h2 id="overlayTitle">STAGE CLEAR!</h2>
+    <p id="overlayDesc">โค่นบอสสำเร็จ!</p>
+    <button class="action-btn" id="overlayBtn" onclick="nextAction()">ลุยด่านต่อไป 🔥</button>
+  </div>
+</div>
+
+<script>
+  const bosses = [
+    { name: "อสูรอนุกรม: กาโร่", avatar: "👹", maxHp: 100, reward: 60 },
+    { name: "จอมเวทเลขยกกำลัง: เซรัส", avatar: "🧙‍♂️", maxHp: 150, reward: 90 },
+    { name: "ขุนพลดอกเบี้ยทบต้น: ไคเซอร์", avatar: "🥷", maxHp: 200, reward: 120 },
+    { name: "จักรพรรดิคณิตศาสตร์: โอเมก้า", avatar: "🐉", maxHp: 280, reward: 200 }
+  ];
+
+  // 1. คลังโจทย์สูตรลำดับและอนุกรม
+  const seriesBank = [
+    {
+      q: "สูตรพจน์ทั่วไป (aₙ) ของลำดับเลขคณิต คือข้อใด?",
+      ans: "a₁ + (n - 1)d",
+      fakes: ["a₁ + nd", "a₁ × rⁿ⁻¹", "(n/2)(a₁ + aₙ)"],
+      hint: "พจน์แรก บวกด้วย (จำนวนพจน์ ลบ 1) คูณผลต่างร่วม d"
+    },
+    {
+      q: "สูตรพจน์ทั่วไป (aₙ) ของลำดับเรขาคณิต คือข้อใด?",
+      ans: "a₁ × rⁿ⁻¹",
+      fakes: ["a₁ × rⁿ", "a₁ + (n - 1)r", "a₁(1 - rⁿ) / (1 - r)"],
+      hint: "พจน์แรก คูณกับ อัตราส่วนร่วม r ยกกำลัง (n - 1)"
+    },
+    {
+      q: "สูตรผลบวก n พจน์แรก (Sₙ) ของอนุกรมเลขคณิต (เมื่อรู้พจน์แรกและสุดท้าย) คือข้อใด?",
+      ans: "(n / 2)(a₁ + aₙ)",
+      fakes: ["n(a₁ + aₙ)", "(n / 2)(a₁ × aₙ)", "(n - 1)(a₁ + aₙ)"],
+      hint: "นำจำนวนพจน์หารสอง แล้วคูณด้วย (พจน์แรก + พจน์สุดท้าย)"
+    },
+    {
+      q: "สูตรผลบวก n พจน์แรก (Sₙ) ของอนุกรมเลขคณิต (เมื่อรู้ค่า d) คือข้อใด?",
+      ans: "(n / 2)[2a₁ + (n - 1)d]",
+      fakes: ["(n / 2)[a₁ + (n - 1)d]", "n[2a₁ + (n - 1)d]", "(n / 2)[2a₁ + nd]"],
+      hint: "ข้างในวงเล็บต้องใช้ 2 เท่าของพจน์แรก (2a₁) บวก (n-1)d"
+    },
+    {
+      q: "สูตรผลบวก n พจน์แรก (Sₙ) ของอนุกรมเรขาคณิต (เมื่อ r ≠ 1) คือข้อใด?",
+      ans: "a₁(1 - rⁿ) / (1 - r)",
+      fakes: ["a₁(1 - rⁿ⁻¹) / (1 - r)", "a₁ / (1 - r)", "a₁(rⁿ + 1) / (r + 1)"],
+      hint: "ตัวเศษใช้ r ยกกำลัง n และตัวส่วนคือ 1 - r"
+    },
+    {
+      q: "สูตรผลบวกอนุกรมอนันต์ (S∞) ของอนุกรมเรขาคณิตลู่เข้า (|r| < 1) คือข้อใด?",
+      ans: "a₁ / (1 - r)",
+      fakes: ["a₁ / (1 + r)", "a₁(1 - r)", "1 / (a₁ - r)"],
+      hint: "พจน์แรก หารด้วย (1 ลบ อัตราส่วนร่วม)"
+    },
+    {
+      q: "สูตรผลบวกของจำนวนนับ 1 + 2 + 3 + ... + n (Σi) คือข้อใด?",
+      ans: "n(n + 1) / 2",
+      fakes: ["n(n - 1) / 2", "n² + 1", "n(n + 1)(2n + 1) / 6"],
+      hint: "นำ n คูณ (n + 1) แล้วหารด้วย 2"
+    },
+    {
+      q: "สูตรผลบวกกำลังสอง 1² + 2² + 3² + ... + n² (Σi²) คือข้อใด?",
+      ans: "n(n + 1)(2n + 1) / 6",
+      fakes: ["[n(n + 1) / 2]²", "n(n + 1) / 2", "n(2n + 1) / 3"],
+      hint: "ตัวส่วนของผลบวกกำลังสอง คือเลข 6"
+    }
+  ];
+
+  // 2. คลังโจทย์สมบัติเลขยกกำลัง
+  const exponentBank = [
+    {
+      q: "ตามสมบัติเลขยกกำลัง aᵐ × aⁿ (เมื่อ a ≠ 0) มีค่าเท่ากับข้อใด?",
+      ans: "aᵐ⁺ⁿ",
+      fakes: ["aᵐˣⁿ", "aᵐ⁻ⁿ", "(2a)ᵐ⁺ⁿ"],
+      hint: "ฐานเหมือนกันคูณกัน ให้นำเลขชี้กำลังมา 'บวก' กัน"
+    },
+    {
+      q: "ตามสมบัติเลขยกกำลัง aᵐ ÷ aⁿ (เมื่อ a ≠ 0) มีค่าเท่ากับข้อใด?",
+      ans: "aᵐ⁻ⁿ",
+      fakes: ["aᵐ÷ⁿ", "aᵐ⁺ⁿ", "aⁿ⁻ᵐ"],
+      hint: "ฐานเหมือนกันหารกัน ให้นำเลขชี้กำลังตัวตั้ง ลบ ตัวหาร"
+    },
+    {
+      q: "ตามสมบัติเลขยกกำลัง (aᵐ)ⁿ มีค่าเท่ากับข้อใด?",
+      ans: "aᵐⁿ",
+      fakes: ["aᵐ⁺ⁿ", "aᵐ÷ⁿ", "n × aᵐ"],
+      hint: "เลขยกกำลังซ้อนกัน ให้นำเลขชี้กำลังมา 'คูณ' กัน"
+    },
+    {
+      q: "ตามสมบัติเลขยกกำลัง (a × b)ⁿ มีค่าเท่ากับข้อใด?",
+      ans: "aⁿ × bⁿ",
+      fakes: ["a × bⁿ", "aⁿ + bⁿ", "(a + b)ⁿ"],
+      hint: "สามารถกระจายเลขชี้กำลัง n เข้าไปให้ทั้ง a และ b ได้"
+    },
+    {
+      q: "เลขยกกำลังติดลบ a⁻ⁿ (เมื่อ a ≠ 0) มีค่าเท่ากับข้อใด?",
+      ans: "1 / aⁿ",
+      fakes: ["-aⁿ", "1 / a⁻ⁿ", "-1 / aⁿ"],
+      hint: "กลับเศษเป็นส่วน แล้วเปลี่ยนเลขชี้กำลังจากลบให้เป็นบวก"
+    },
+    {
+      q: "ค่าของ a⁰ (เมื่อ a เป็นจำนวนจริงใดๆ ที่ไม่เท่ากับ 0) คือข้อใด?",
+      ans: "1",
+      fakes: ["0", "a", "หาค่าไม่ได้"],
+      hint: "จำนวนใดๆ ที่ไม่ใช่ศูนย์ ยกกำลังศูนย์ จะมีค่าเท่ากับ 1 เสมอ"
+    },
+    {
+      q: "รากที่ n ของ a (ⁿ√a) เขียนในรูปเลขยกกำลังได้ตรงกับข้อใด?",
+      ans: "a^(1/n)",
+      fakes: ["aⁿ", "a^(-n)", "1 / aⁿ"],
+      hint: "รากที่ n คือเลขชี้กำลังที่เป็นเศษส่วน 1 ส่วน n"
+    },
+    {
+      q: "ผลลัพธ์อย่างง่ายของ (2³ × 2⁴) ÷ 2⁵ คือข้อใด?",
+      ans: "2² (หรือ 4)",
+      fakes: ["2⁷", "2¹²", "2⁰ (หรือ 1)"],
+      hint: "นำเลขชี้กำลังมาคิด: (3 + 4) - 5 = 2"
+    },
+    {
+      q: "ผลลัพธ์อย่างง่ายของ (3²)³ ÷ 3⁴ คือข้อใด?",
+      ans: "3² (หรือ 9)",
+      fakes: ["3¹", "3⁵", "3⁶"],
+      hint: "เลขชี้กำลังซ้อนกันจับคูณ (2×3 = 6) แล้วลบด้วย 4"
+    },
+    {
+      q: "ค่าของ 5⁻² × 5² เท่ากับข้อใด?",
+      ans: "1",
+      fakes: ["0", "25", "1 / 25"],
+      hint: "นำเลขชี้กำลังมาบวกกัน (-2 + 2 = 0) จะได้ 5⁰"
+    }
+  ];
+
+  // 3. คลังโจทย์ดอกเบี้ยคงต้น & ดอกเบี้ยทบต้น
+  const interestBank = [
+    {
+      q: "สูตรคำนวณ 'ดอกเบี้ยคงต้น (Simple Interest)' คือข้อใด? (P=เงินต้น, r=อัตราดอกเบี้ยต่อปี, t=เวลาเป็นปี)",
+      ans: "I = P × r × t",
+      fakes: ["I = P(1 + r)ᵗ", "I = P + r + t", "I = P(1 + rt)"],
+      hint: "ดอกเบี้ยคงต้น คิดจากเงินต้นคูณอัตราดอกเบี้ยและเวลาโดยตรง"
+    },
+    {
+      q: "สูตรหา 'เงินรวม (S)' ของดอกเบี้ยคงต้น เมื่อครบเวลา t ปี คือข้อใด?",
+      ans: "S = P(1 + rt)",
+      fakes: ["S = P(1 + r)ᵗ", "S = P × r × t", "S = P(1 - rt)"],
+      hint: "เงินรวม = เงินต้น + ดอกเบี้ย หรือดึงตัวร่วม P ออกมาเป็น P(1 + rt)"
+    },
+    {
+      q: "สูตรหา 'เงินรวม (S)' ของดอกเบี้ยทบต้น (คิดดอกเบี้ยปีละ 1 ครั้ง เป็นเวลา n ปี) คือข้อใด?",
+      ans: "S = P(1 + r)ⁿ",
+      fakes: ["S = P(1 + rn)", "S = P × rⁿ", "S = P + (1 + r)ⁿ"],
+      hint: "ดอกเบี้ยทบต้น ตัวแปรเวลา n จะไปอยู่ที่ตำแหน่งเลขชี้กำลัง"
+    },
+    {
+      q: "สูตรดอกเบี้ยทบต้น กรณีคิดทบต้น 'ปีละ k ครั้ง' เป็นเวลา n ปี คือข้อใด?",
+      ans: "S = P(1 + r/k)^(n×k)",
+      fakes: ["S = P(1 + r×k)^(n/k)", "S = P(1 + r)^(n×k)", "S = P(1 + r/k)ⁿ"],
+      hint: "นำอัตราดอกเบี้ย r หารด้วย k และนำจำนวนปี n คูณด้วย k"
+    },
+    {
+      q: "ฝากเงิน 10,000 บาท ดอกเบี้ยคงต้น 5% ต่อปี เป็นเวลา 2 ปี จะได้รับ 'ดอกเบี้ย' กี่บาท?",
+      ans: "1,000 บาท",
+      fakes: ["500 บาท", "1,025 บาท", "11,000 บาท"],
+      hint: "ใช้สูตร I = P × r × t = 10,000 × (5/100) × 2"
+    },
+    {
+      q: "ฝากเงิน 10,000 บาท ดอกเบี้ยทบต้น 10% ต่อปี เป็นเวลา 2 ปี จะมี 'เงินรวม' กี่บาท?",
+      ans: "12,100 บาท",
+      fakes: ["12,000 บาท", "11,000 บาท", "2,100 บาท"],
+      hint: "ใช้สูตร S = 10,000 × (1 + 0.1)² = 10,000 × 1.21"
+    },
+    {
+      q: "ข้อใดคือความแตกต่างสำคัญระหว่าง 'ดอกเบี้ยคงต้น' กับ 'ดอกเบี้ยทบต้น'?",
+      ans: "ทบต้นนำดอกเบี้ยไปรวมเป็นเงินต้นงวดถัดไป",
+      fakes: ["คงต้นให้ผลตอบแทนมากกว่าทบต้นเสมอ", "ทบต้นคิดดอกเบี้ยจากเงินต้นเริ่มต้นเท่านั้น", "คงต้นใช้เลขยกกำลังในการคำนวณ"],
+      hint: "คำว่า 'ทบต้น' หมายถึงการนำดอกเบี้ยที่ได้มาทบเข้ากับเงินต้นเดิม"
+    },
+    {
+      q: "กู้เงิน 20,000 บาท อัตราดอกเบี้ยคงต้น 6% ต่อปี นาน 6 เดือน (0.5 ปี) ต้องจ่ายดอกเบี้ยกี่บาท?",
+      ans: "600 บาท",
+      fakes: ["1,200 บาท", "7,200 บาท", "6,000 บาท"],
+      hint: "6 เดือน เท่ากับ 0.5 ปี คิดจาก 20,000 × 0.06 × 0.5"
+    }
+  ];
+
+  let stage = 0;
+  let points = 50;
+  let playerHp = 3;
+  let bossHp = 100;
+  let bossMaxHp = 100;
+  let combo = 0;
+  let currentAnswer = "";
+  let currentHint = "";
+  let isGameOver = false;
+  let hintUsed = false;
+  let cutUsed = false;
+  let questionCount = 0;
+
+  function initStage() {
+    const boss = bosses[stage % bosses.length];
+    const loopMultiplier = Math.floor(stage / bosses.length) + 1;
+    
+    bossMaxHp = boss.maxHp * loopMultiplier;
+    bossHp = bossMaxHp;
+    
+    document.getElementById("stageTag").innerText = `STAGE ${stage + 1}`;
+    document.getElementById("bossAvatar").innerText = boss.avatar;
+    document.getElementById("bossName").innerText = `${boss.name} ${loopMultiplier > 1 ? `(ร่างอวตาร Lv.${loopMultiplier})` : ''}`;
+    
+    updateUI();
+    generateQuestion();
+  }
+
+  function generateQuestion() {
+    hintUsed = false;
+    cutUsed = false;
+    questionCount++;
+    document.getElementById("hintBanner").style.display = "none";
+
+    // หมุนเวียน 4 หมวดหมู่:
+    // 0: ทายตัวเลขลำดับ, 1: สูตรอนุกรม, 2: สมบัติเลขยกกำลัง, 3: ดอกเบี้ยคงต้น/ทบต้น
+    const mode = questionCount % 4;
+
+    if (mode === 1) {
+      generateBankQuestion(seriesBank, "📜 โหมด: สูตรอนุกรม", "#b537f2");
+    } else if (mode === 2) {
+      generateBankQuestion(exponentBank, "⚡ โหมด: สมบัติเลขยกกำลัง", "#ff6d00");
+    } else if (mode === 3) {
+      generateBankQuestion(interestBank, "💰 โหมด: ดอกเบี้ยคงต้น/ทบต้น", "#00b862");
+    } else {
+      generateSequenceQuestion();
+    }
+
+    updateUI();
+  }
+
+  function generateBankQuestion(bank, badgeText, badgeColor) {
+    const qTag = document.getElementById("qtypeTag");
+    qTag.innerText = badgeText;
+    qTag.style.background = badgeColor;
+
+    const item = bank[Math.floor(Math.random() * bank.length)];
+    currentAnswer = item.ans;
+    currentHint = `คัมภีร์ลับ: ${item.hint}`;
+
+    const seqContainer = document.getElementById("sequenceDisplay");
+    seqContainer.innerHTML = `<div class="formula-prompt">${item.q}</div>`;
+
+    const allChoices = [item.ans, ...item.fakes].sort(() => Math.random() - 0.5);
+    const grid = document.getElementById("choicesGrid");
+    grid.innerHTML = "";
+    allChoices.forEach(text => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn formula-choice";
+      btn.innerText = text;
+      btn.onclick = () => checkAnswer(text);
+      grid.appendChild(btn);
+    });
+  }
+
+  function generateSequenceQuestion() {
+    const qTag = document.getElementById("qtypeTag");
+    qTag.innerText = "🔢 โหมด: ทายตัวเลขลำดับ";
+    qTag.style.background = "#0088cc";
+
+    let seq = [];
+    let type = stage % 4;
+    if (stage >= 2) type = Math.floor(Math.random() * 4);
+
+    if (type === 0) {
+      const start = Math.floor(Math.random() * 20) + 1;
+      const diff = (Math.floor(Math.random() * 9) + 2) * (Math.random() > 0.3 ? 1 : -1);
+      for (let i = 0; i < 5; i++) seq.push(start + i * diff);
+      currentHint = `รูปแบบ: ลำดับเลขคณิต (d = ${diff > 0 ? '+' + diff : diff})`;
+    } else if (type === 1) {
+      const start = Math.floor(Math.random() * 5) + 1;
+      const ratio = Math.floor(Math.random() * 2) + 2;
+      for (let i = 0; i < 5; i++) seq.push(start * Math.pow(ratio, i));
+      currentHint = `รูปแบบ: ลำดับเรขาคณิต (r = ${ratio})`;
+    } else if (type === 2) {
+      let curr = Math.floor(Math.random() * 10) + 1;
+      let step = Math.floor(Math.random() * 3) + 1;
+      const stepInc = Math.floor(Math.random() * 2) + 1;
+      for (let i = 0; i < 5; i++) {
+        seq.push(curr);
+        curr += step;
+        step += stepInc;
+      }
+      currentHint = `รูปแบบ: ระยะห่างเพิ่มขึ้นทีละ +${stepInc}`;
+    } else {
+      let a = Math.floor(Math.random() * 5) + 1;
+      let b = Math.floor(Math.random() * 5) + 2;
+      seq = [a, b];
+      for (let i = 2; i < 5; i++) {
+        seq.push(seq[i - 1] + seq[i - 2]);
+      }
+      currentHint = `รูปแบบ: นำสองตัวเลขก่อนหน้ามาบวกกัน`;
+    }
+
+    currentAnswer = String(seq[4]);
+    
+    const seqContainer = document.getElementById("sequenceDisplay");
+    seqContainer.innerHTML = "";
+    for (let i = 0; i < 4; i++) {
+      seqContainer.innerHTML += `<div class="seq-num">${seq[i]}</div>`;
+    }
+    seqContainer.innerHTML += `<div class="seq-mystery">?</div>`;
+
+    let choices = new Set([seq[4]]);
+    while (choices.size < 4) {
+      let offset = (Math.floor(Math.random() * 10) + 1) * (Math.random() > 0.5 ? 1 : -1);
+      let fake = seq[4] + offset;
+      if (fake !== seq[4]) choices.add(fake);
+    }
+
+    const shuffled = Array.from(choices).sort(() => Math.random() - 0.5);
+    const grid = document.getElementById("choicesGrid");
+    grid.innerHTML = "";
+    shuffled.forEach(num => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.innerText = num;
+      btn.onclick = () => checkAnswer(String(num));
+      grid.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(selected) {
+    if (selected === currentAnswer) {
+      combo++;
+      const damage = 35 + (combo * 10);
+      const earnedPt = 15 + (combo * 5);
+      
+      bossHp = Math.max(0, bossHp - damage);
+      points += earnedPt;
+
+      const bossImg = document.getElementById("bossAvatar");
+      bossImg.classList.remove("boss-hit");
+      void bossImg.offsetWidth;
+      bossImg.classList.add("boss-hit");
+
+      document.getElementById("shoutDisplay").innerText = `💥 ฟันเข้าจุดตาย! -${damage} HP (+${earnedPt} PT)`;
+
+      if (bossHp <= 0) {
+        stageClear();
+      } else {
+        updateUI();
+        generateQuestion();
+      }
+    } else {
+      combo = 0;
+      playerHp--;
+      triggerShake();
+      document.getElementById("shoutDisplay").innerText = `🩸 พลาดท่า! เฉลย: ${currentAnswer}`;
+
+      if (playerHp <= 0) {
+        gameOver();
+      } else {
+        updateUI();
+        generateQuestion();
+      }
+    }
+  }
+
+  function useHint() {
+    if (points >= 30 && !hintUsed) {
+      points -= 30;
+      hintUsed = true;
+      const banner = document.getElementById("hintBanner");
+      banner.innerText = `👁️ ${currentHint}`;
+      banner.style.display = "block";
+      document.getElementById("shoutDisplay").innerText = "เปิดใช้งานเนตรวิเคราะห์!";
+      updateUI();
+    }
+  }
+
+  function useCutTwo() {
+    if (points >= 50 && !cutUsed) {
+      points -= 50;
+      cutUsed = true;
+      const buttons = Array.from(document.querySelectorAll(".choice-btn"));
+      let removed = 0;
+      for (let btn of buttons) {
+        if (btn.innerText !== currentAnswer && removed < 2) {
+          btn.disabled = true;
+          removed++;
+        }
+      }
+      document.getElementById("shoutDisplay").innerText = "⚔️ ดาบผ่าครึ่งทำลายตัวลวง!";
+      updateUI();
+    }
+  }
+
+  function useUltimateSlash() {
+    if (points >= 80) {
+      points -= 80;
+      combo++;
+      const ultDamage = 80;
+      bossHp = Math.max(0, bossHp - ultDamage);
+      triggerShake();
+      document.getElementById("shoutDisplay").innerText = `💥 ท่าไม้ตายลับ! ทำดาเมจทะลวง ${ultDamage} HP!`;
+
+      if (bossHp <= 0) {
+        stageClear();
+      } else {
+        updateUI();
+        generateQuestion();
+      }
+    }
+  }
+
+  function updateUI() {
+    document.getElementById("pointsDisplay").innerText = points;
+    document.getElementById("playerHearts").innerText = "❤️".repeat(playerHp) + "🖤".repeat(3 - playerHp);
+    document.getElementById("comboDisplay").innerText = `COMBO x${combo}`;
+    
+    const hpPercent = (bossHp / bossMaxHp) * 100;
+    document.getElementById("bossHpFill").style.width = `${hpPercent}%`;
+    document.getElementById("bossHpText").innerText = `${bossHp} / ${bossMaxHp} HP`;
+
+    document.getElementById("skillHint").disabled = points < 30 || hintUsed;
+    document.getElementById("skillCut").disabled = points < 50 || cutUsed;
+    document.getElementById("skillSlash").disabled = points < 80;
+  }
+
+  function triggerShake() {
+    const box = document.getElementById("gameBox");
+    box.classList.remove("shake");
+    void box.offsetWidth;
+    box.classList.add("shake");
+  }
+
+  function stageClear() {
+    isGameOver = false;
+    const boss = bosses[stage % bosses.length];
+    points += boss.reward;
+    if (playerHp < 3) playerHp++;
+    updateUI();
+
+    document.getElementById("overlayTitle").innerText = "🏆 โค่นบอสสำเร็จ!";
+    document.getElementById("overlayTitle").style.color = "#ffcc00";
+    document.getElementById("overlayDesc").innerHTML = `คุณเอาชนะ <strong>${boss.name}</strong> ได้สำเร็จ!<br>ได้รับโบนัส <strong>+${boss.reward} PT</strong> และฟื้นฟูพลังชีวิต!`;
+    document.getElementById("overlayBtn").innerText = "ท้าทายบอสตัวต่อไป 🔥";
+    document.getElementById("overlayScreen").style.display = "flex";
+  }
+
+  function gameOver() {
+    isGameOver = true;
+    updateUI();
+    document.getElementById("overlayTitle").innerText = "💀 พ่ายแพ้ในการต่อสู้";
+    document.getElementById("overlayTitle").style.color = "#ff1e56";
+    document.getElementById("overlayDesc").innerHTML = `พลังชีวิตของคุณหมดลงใน <strong>STAGE ${stage + 1}</strong><br>รวบรวมพลังแล้วกลับมาแก้มือใหม่!`;
+    document.getElementById("overlayBtn").innerText = "เริ่มการผจญภัยใหม่ ⚔️";
+    document.getElementById("overlayScreen").style.display = "flex";
+  }
+
+  function nextAction() {
+    document.getElementById("overlayScreen").style.display = "none";
+    if (isGameOver) {
+      stage = 0;
+      points = 50;
+      playerHp = 3;
+      combo = 0;
+      questionCount = 0;
+    } else {
+      stage++;
+    }
+    initStage();
+  }
+
+  initStage();
+</script>
+
+</body>
+</html>
